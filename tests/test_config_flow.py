@@ -1,6 +1,8 @@
 """Tests for Samsung Soundbar config flow."""
 from unittest.mock import AsyncMock, patch
 
+import pytest
+
 from homeassistant import config_entries
 from homeassistant.helpers.service_info.ssdp import SsdpServiceInfo
 from homeassistant.const import CONF_HOST, CONF_NAME
@@ -19,6 +21,7 @@ from custom_components.samsung_soundbar.const import (
   CONF_POWER_OPTIONS,
 )
 
+pytestmark = pytest.mark.usefixtures("mock_setup_entry")
 
 USER_INPUT = {
   CONF_HOST: "192.168.1.100",

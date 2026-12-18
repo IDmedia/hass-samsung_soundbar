@@ -26,14 +26,6 @@ BASE_ENTRY_DATA = {
   CONF_POWER_OPTIONS: DEFAULT_POWER_OPTIONS,
 }
 
-BASE_YAML_CONFIG = {
-  CONF_HOST: "192.168.1.100",
-  CONF_NAME: DEFAULT_NAME,
-  CONF_PORT: DEFAULT_PORT,
-  CONF_MAX_VOLUME: DEFAULT_MAX_VOLUME,  # string, as YAML delivers it
-  CONF_POWER_OPTIONS: DEFAULT_POWER_OPTIONS,
-}
-
 
 async def _setup_entry(hass, data):
   """Helper: set up a config entry and return the created entities."""
@@ -46,19 +38,6 @@ async def _setup_entry(hass, data):
 
   return entities
 
-
-async def _setup_platform(hass, config):
-  """Helper: set up via YAML platform path and return the created entities."""
-  entities = []
-
-  with patch("custom_components.samsung_soundbar.media_player.async_get_clientsession"):
-    from custom_components.samsung_soundbar.media_player import async_setup_platform
-    await async_setup_platform(hass, config, lambda e, *_: entities.extend(e))
-
-  return entities
-
-
-# --- Config entry (UI) path ---
 
 async def test_max_volume_applied_when_nonzero(hass):
   """When max_volume is between 1-99, the entity uses that value."""
@@ -78,17 +57,11 @@ async def test_max_volume_100_when_100(hass):
   assert entities[0]._max_volume == 100
 
 
-# --- YAML platform path ---
+# --- Volume scaling ---
 
-async def test_yaml_max_volume_applied(hass):
-  """YAML setup uses the configured max_volume string value."""
-  entities = await _setup_platform(hass, {**BASE_YAML_CONFIG, CONF_MAX_VOLUME: "25"})
-  assert entities[0]._max_volume == 25
-
-
-async def test_yaml_set_volume_scales_by_max_volume(hass):
+async def test_set_volume_scales_by_max_volume(hass):
   """set_volume_level sends volume * max_volume to the device."""
-  entities = await _setup_platform(hass, {**BASE_YAML_CONFIG, CONF_MAX_VOLUME: "40"})
+  entities = await _setup_entry(hass, {**BASE_ENTRY_DATA, CONF_MAX_VOLUME: 40})
   entity = entities[0]
   entity.api.set_volume = AsyncMock()
 
@@ -97,9 +70,9 @@ async def test_yaml_set_volume_scales_by_max_volume(hass):
   entity.api.set_volume.assert_called_once_with(20.0)
 
 
-async def test_yaml_update_scales_volume_from_device(hass):
+async def test_update_scales_volume_from_device(hass):
   """async_update divides raw device volume by the default max_volume (40)."""
-  entities = await _setup_platform(hass, BASE_YAML_CONFIG)
+  entities = await _setup_entry(hass, BASE_ENTRY_DATA)
   entity = entities[0]
   entity.api.get_state = AsyncMock(return_value="1")
   entity.api.get_source = AsyncMock(return_value=["hdmi1", False])
@@ -135,9 +108,9 @@ async def test_get_speaker_name_cdata(hass):
   result = await api.get_speaker_name()
   assert result == ["Office Soundbar"]
 
-async def test_yaml_update_scales_volume_from_device_nondefault_max(hass):
+async def test_update_scales_volume_from_device_nondefault_max(hass):
   """async_update scaling works correctly with a non-default max_volume."""
-  entities = await _setup_platform(hass, {**BASE_YAML_CONFIG, CONF_MAX_VOLUME: "60"})
+  entities = await _setup_entry(hass, {**BASE_ENTRY_DATA, CONF_MAX_VOLUME: 60})
   entity = entities[0]
   entity.api.get_state = AsyncMock(return_value="1")
   entity.api.get_source = AsyncMock(return_value=["hdmi1", False])

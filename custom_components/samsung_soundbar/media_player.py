@@ -4,7 +4,6 @@ import aiohttp
 import asyncio
 import re
 import logging
-import voluptuous as vol
 import homeassistant.util as util
 
 from datetime import timedelta
@@ -15,18 +14,14 @@ _LOGGER = logging.getLogger(__name__)
 MIN_TIME_BETWEEN_SCANS = timedelta(seconds=3)
 MIN_TIME_BETWEEN_FORCED_SCANS = timedelta(seconds=3)
 
-from homeassistant.helpers import config_validation as cv
-
 from homeassistant.components.media_player import (
   MediaPlayerEntity,
   MediaPlayerEntityFeature,
-  PLATFORM_SCHEMA
 )
 
 from homeassistant.const import (
   CONF_NAME,
   CONF_HOST,
-  CONF_UNIQUE_ID,
   STATE_IDLE,
   STATE_PLAYING,
   STATE_ON,
@@ -52,15 +47,6 @@ SUPPORT_SAMSUNG_MULTI_ROOM = (
   | MediaPlayerEntityFeature.VOLUME_MUTE
   | MediaPlayerEntityFeature.SELECT_SOURCE
 )
-
-PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend({
-  vol.Required(CONF_HOST, default='127.0.0.1'): cv.string,
-  vol.Optional(CONF_UNIQUE_ID): cv.string,
-  vol.Optional(CONF_NAME, default=DEFAULT_NAME): cv.string,
-  vol.Optional(CONF_PORT, default=DEFAULT_PORT): cv.string,
-  vol.Optional(CONF_MAX_VOLUME, default=DEFAULT_MAX_VOLUME): cv.string,
-  vol.Optional(CONF_POWER_OPTIONS, default=DEFAULT_POWER_OPTIONS): cv.boolean
-})
 
 class MultiRoomApi():
   def __init__(self, ip, port, session, hass):
@@ -337,18 +323,6 @@ class MultiRoomDevice(MediaPlayerEntity):
       muted = await self.api.get_muted()
       if muted:
         self._muted = muted
-
-async def async_setup_platform(hass, config, async_add_entities, discovery_info=None):
-    """Set up the Samsung MultiRoom platform asynchronously."""
-    ip = config.get(CONF_HOST)
-    port = config.get(CONF_PORT)
-    name = config.get(CONF_NAME)
-    max_volume = int(config.get(CONF_MAX_VOLUME))
-    power_options = config.get(CONF_POWER_OPTIONS)
-    unique_id = config.get(CONF_UNIQUE_ID)
-    session = async_get_clientsession(hass)
-    api = MultiRoomApi(ip, port, session, hass)
-    async_add_entities([MultiRoomDevice(name, max_volume, power_options, api, unique_id)], True)
 
 async def async_setup_entry(hass, config_entry, async_add_entities):
     """Set up Samsung Soundbar from a config entry."""

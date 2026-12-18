@@ -10,25 +10,24 @@ Control volume, and source of your multiroom device like Samsung Soundbar K650, 
 3. Restart Home Assistant
 
 ## Configuration
-| Key | Default | Required | Description
-| --- | --- | --- | ---
-| name | | yes | Name of the media player.
-| host | 127.0.0.1 | no | The ip of your soundbar.
-| port | 56001 | no | The port which the soundbar uses. My Q90R uses 56001, but the port might differ, try 55001.
-| max_volume | 40 | no | Limit the max volume.
-| power_options | true | no | Enable or disable the power options
+The integration is configured from the UI. YAML configuration is no longer supported.
 
-## Example
-Add the following to your `configuration.yaml`:
-```
-media_player:
-  - platform: samsung_soundbar
-    name: "Soundbar"
-    host: 192.168.1.227
-    port: 56001
-    max_volume: 20
-    power_options: True
-```
+1. Go to **Settings > Devices & services > Add integration**.
+2. Search for **Samsung Soundbar**.
+3. Fill in the dialog.
+
+A soundbar found on your network by SSDP is also offered for setup automatically.
+
+| Field | Default | Required | Description
+| --- | --- | --- | ---
+| Host | | yes | The ip of your soundbar.
+| Name | Samsung Soundbar | no | Name of the media player.
+| Port | 56001 | no | The port which the soundbar uses. My Q90R uses 56001, but the port might differ, try 55001.
+| Max volume | 40 | no | Limit the max volume. 0 or 100 means no limit.
+| Enable power control | true | no | Enable or disable the power options
+
+## Migrating from YAML
+Remove the `platform: samsung_soundbar` entry from the `media_player:` section of your `configuration.yaml`, restart Home Assistant, then add the soundbar from the UI. The entity id can change, so check your automations.
 
 # Sources
 
