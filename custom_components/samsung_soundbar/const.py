@@ -1,4 +1,5 @@
 DOMAIN = "samsung_soundbar"
+MANUFACTURER = "Samsung"
 
 CONF_PORT = 'port'
 CONF_MAX_VOLUME = 'max_volume'

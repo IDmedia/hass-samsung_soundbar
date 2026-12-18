@@ -26,6 +26,16 @@ A soundbar found on your network by SSDP is also offered for setup automatically
 | Max volume | 40 | no | Limit the max volume. 0 or 100 means no limit.
 | Enable power control | true | no | Enable or disable the power options
 
+## Device and entities
+Each soundbar is added as one device (manufacturer Samsung) with these entities:
+
+| Entity | Description
+| --- | ---
+| Media player | Volume, mute, source and, with power control, on/off.
+| Volume (sensor) | The current volume as the soundbar shows it.
+| Source (sensor) | The current input, for example `optical` or `hdmi1`.
+| Muted (binary sensor) | On when the soundbar is muted.
+
 ## Migrating from YAML
 Remove the `platform: samsung_soundbar` entry from the `media_player:` section of your `configuration.yaml`, restart Home Assistant, then add the soundbar from the UI. The entity id can change, so check your automations.
 

@@ -8,6 +8,7 @@ import homeassistant.util as util
 
 from datetime import timedelta
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.device_registry import DeviceInfo
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -29,6 +30,8 @@ from homeassistant.const import (
 )
 
 from .const import (
+  DOMAIN,
+  MANUFACTURER,
   DEFAULT_NAME,
   DEFAULT_PORT,
   DEFAULT_MAX_VOLUME,
@@ -121,7 +124,8 @@ class MultiRoomApi():
     return await self._exec_get('CPM','GetRadioInfo', '<thumbnail>(.*?)</thumbnail>')
 
   async def get_muted(self):
-    return await self._exec_get('UIC','GetMute', '<mute>(.*?)</mute>') == BOOL_ON
+    result = await self._exec_get('UIC','GetMute', '<mute>(.*?)</mute>')
+    return bool(result) and result[0] == BOOL_ON
 
   async def set_muted(self, mute):
     if mute:
@@ -157,7 +161,7 @@ class MultiRoomApi():
 
 class MultiRoomDevice(MediaPlayerEntity):
   """Representation of a Samsung MultiRoom device."""
-  def __init__(self, name, max_volume, power_options ,api, unique_id):
+  def __init__(self, name, max_volume, power_options ,api, unique_id, device_info=None):
     _LOGGER.info('Initializing MultiRoomDevice')
     self._name = name
     self.api = api
@@ -171,6 +175,32 @@ class MultiRoomDevice(MediaPlayerEntity):
     self._max_volume = max_volume
     self._power_options = power_options
     self._attr_unique_id = unique_id
+    self._attr_device_info = device_info
+    self._listeners = []
+
+  @property
+  def max_volume(self):
+    """Return the volume the soundbar reports at 100 percent."""
+    return self._max_volume
+
+  @property
+  def raw_volume(self):
+    """Return the volume as the soundbar shows it."""
+    return round(self._volume * self._max_volume)
+
+  def async_add_listener(self, callback):
+    """Call callback after every refresh. Return a function that removes it."""
+    self._listeners.append(callback)
+
+    def _remove():
+      if callback in self._listeners:
+        self._listeners.remove(callback)
+
+    return _remove
+
+  def _notify_listeners(self):
+    for callback in list(self._listeners):
+      callback()
 
   @property
   def supported_features(self):
@@ -215,6 +245,7 @@ class MultiRoomDevice(MediaPlayerEntity):
     newVolume = volume * self._max_volume
     await self.api.set_volume(newVolume)
     self._volume = volume
+    self._notify_listeners()
 
   @property
   def is_volume_muted(self):
@@ -225,6 +256,7 @@ class MultiRoomDevice(MediaPlayerEntity):
     """Sets volume mute to true."""
     await self.api.set_muted(mute)
     self._muted = mute
+    self._notify_listeners()
 
 
   @property
@@ -245,6 +277,7 @@ class MultiRoomDevice(MediaPlayerEntity):
 
     await self.api.set_source(source)
     self._current_source = source
+    self._notify_listeners()
 
   async def async_turn_off(self):
       """Turn the media player off."""
@@ -254,9 +287,14 @@ class MultiRoomDevice(MediaPlayerEntity):
       """Turn the media player on."""
       await self.api.set_state(1)
 
-  @util.Throttle(MIN_TIME_BETWEEN_SCANS, MIN_TIME_BETWEEN_FORCED_SCANS)
   async def async_update(self):
-    """Update the media player State."""
+    """Update the media player State and tell the sensors."""
+    await self._async_refresh()
+    self._notify_listeners()
+
+  @util.Throttle(MIN_TIME_BETWEEN_SCANS, MIN_TIME_BETWEEN_FORCED_SCANS)
+  async def _async_refresh(self):
+    """Read the state from the soundbar, at most every few seconds."""
     _LOGGER.info('Refreshing state...')
     "Update with power options"
     if self._power_options:
@@ -287,9 +325,7 @@ class MultiRoomDevice(MediaPlayerEntity):
         except:
           _LOGGER.error("Failed to get volume")
         "Get Mute State"
-        muted = await self.api.get_muted()
-        if muted:
-          self._muted = muted
+        self._muted = await self.api.get_muted()
         if self._mode == 'TuneIn':
           title = await self.api.get_radio_info()
           if title:
@@ -320,12 +356,10 @@ class MultiRoomDevice(MediaPlayerEntity):
       if volume:
         self._volume = int(volume[0]) / self._max_volume
       "Get Mute State"
-      muted = await self.api.get_muted()
-      if muted:
-        self._muted = muted
+      self._muted = await self.api.get_muted()
 
-async def async_setup_entry(hass, config_entry, async_add_entities):
-    """Set up Samsung Soundbar from a config entry."""
+def create_device(hass, config_entry):
+    """Build the media player entity of a config entry. It also feeds the sensors."""
     data = config_entry.data
     ip = data[CONF_HOST]
     port = data.get(CONF_PORT, DEFAULT_PORT)
@@ -336,7 +370,15 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
     power_options = data.get(CONF_POWER_OPTIONS, DEFAULT_POWER_OPTIONS)
     session = async_get_clientsession(hass)
     api = MultiRoomApi(ip, port, session, hass)
-    async_add_entities(
-        [MultiRoomDevice(name, max_volume, power_options, api, config_entry.entry_id)],
-        True,
+    device_info = DeviceInfo(
+        identifiers={(DOMAIN, config_entry.entry_id)},
+        name=name,
+        manufacturer=MANUFACTURER,
+        configuration_url="http://{0}:{1}".format(ip, port),
     )
+    return MultiRoomDevice(name, max_volume, power_options, api, config_entry.entry_id, device_info)
+
+
+async def async_setup_entry(hass, config_entry, async_add_entities):
+    """Set up Samsung Soundbar from a config entry."""
+    async_add_entities([config_entry.runtime_data], True)
