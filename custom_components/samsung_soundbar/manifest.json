@@ -2,7 +2,7 @@
   "domain": "samsung_soundbar",
   "name": "Samsung Soundbar",
   "documentation": "https://github.com/IDmedia/hass-samsung_soundbar",
-  "version": "2.0.0",
+  "version": "2.0.0-beta.1",
   "codeowners": [
     "@IDmedia"
   ],
