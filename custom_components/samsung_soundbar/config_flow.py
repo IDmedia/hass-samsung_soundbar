@@ -24,6 +24,23 @@ from .const import (
 from .media_player import MultiRoomApi
 
 
+def _settings_schema(current):
+  """The one dialog used to add a soundbar and to reconfigure it."""
+  return vol.Schema({
+    vol.Required(CONF_HOST, default=current.get(CONF_HOST, vol.UNDEFINED)): cv.string,
+    vol.Optional(CONF_NAME, default=current.get(CONF_NAME, DEFAULT_NAME)): cv.string,
+    vol.Optional(CONF_PORT, default=current.get(CONF_PORT, DEFAULT_PORT)): cv.string,
+    vol.Required(
+      CONF_MAX_VOLUME, default=int(current.get(CONF_MAX_VOLUME, DEFAULT_MAX_VOLUME))
+    ): NumberSelector(
+      NumberSelectorConfig(min=0, max=100, step=1, mode=NumberSelectorMode.SLIDER)
+    ),
+    vol.Required(
+      CONF_POWER_OPTIONS, default=current.get(CONF_POWER_OPTIONS, DEFAULT_POWER_OPTIONS)
+    ): cv.boolean,
+  })
+
+
 class SamsungSoundbarConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
   """Handle a config flow for Samsung Soundbar."""
 
@@ -53,15 +70,38 @@ class SamsungSoundbarConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     return self.async_show_form(
       step_id="user",
-      data_schema=vol.Schema({
-        vol.Required(CONF_HOST): cv.string,
-        vol.Optional(CONF_NAME, default=DEFAULT_NAME): cv.string,
-        vol.Optional(CONF_PORT, default=DEFAULT_PORT): cv.string,
-        vol.Required(CONF_MAX_VOLUME, default=int(DEFAULT_MAX_VOLUME)): NumberSelector(
-          NumberSelectorConfig(min=0, max=100, step=1, mode=NumberSelectorMode.SLIDER)
-        ),
-        vol.Required(CONF_POWER_OPTIONS, default=DEFAULT_POWER_OPTIONS): cv.boolean,
-      }),
+      data_schema=_settings_schema(user_input or {}),
+      errors=errors,
+    )
+
+  async def async_step_reconfigure(self, user_input=None):
+    """Change the settings of an existing soundbar."""
+    entry = self._get_reconfigure_entry()
+    errors = {}
+
+    if user_input is not None:
+      host = user_input[CONF_HOST]
+      port = user_input.get(CONF_PORT, DEFAULT_PORT)
+      session = async_get_clientsession(self.hass)
+      api = MultiRoomApi(host, port, session, self.hass)
+
+      if await api.get_speaker_name():
+        unique_id = f"{host}:{port}"
+        other = await self.async_set_unique_id(unique_id)
+        if other is not None and other.entry_id != entry.entry_id:
+          return self.async_abort(reason="already_configured")
+        return self.async_update_reload_and_abort(
+          entry,
+          unique_id=unique_id,
+          title=user_input.get(CONF_NAME, DEFAULT_NAME),
+          data_updates=user_input,
+        )
+      errors["base"] = "cannot_connect"
+
+    current = user_input or entry.data
+    return self.async_show_form(
+      step_id="reconfigure",
+      data_schema=_settings_schema(current),
       errors=errors,
     )
 
@@ -105,3 +145,4 @@ class SamsungSoundbarConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         "host": self._discovered_host,
       },
     )
+

@@ -6,6 +6,17 @@
         "title": "Confirm Samsung Soundbar",
         "description": "Found **{name}** at `{host}`. Do you want to add it?"
       },
+      "reconfigure": {
+        "title": "Reconfigure Samsung Soundbar",
+        "description": "Change the settings of this soundbar. A max volume of 100 (or 0) means no limit.",
+        "data": {
+          "host": "Host",
+          "name": "Name",
+          "port": "Port",
+          "max_volume": "Max Volume",
+          "power_options": "Enable Power Control"
+        }
+      },
       "user": {
         "title": "Set up Samsung Soundbar",
         "data": {
@@ -22,6 +33,7 @@
     },
     "abort": {
       "already_configured": "This soundbar is already configured.",
+      "reconfigure_successful": "The soundbar was reconfigured.",
       "not_samsung_soundbar": "The discovered device is not a Samsung WAM soundbar."
     }
   }

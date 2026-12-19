@@ -236,3 +236,57 @@ async def test_ssdp_flow_already_configured(hass):
 
   assert result["type"] == FlowResultType.ABORT
   assert result["reason"] == "already_configured"
+
+
+async def test_default_max_volume_is_100():
+  """The default max volume is 100, which means no limit."""
+  assert int(DEFAULT_MAX_VOLUME) == 100
+
+
+async def test_reconfigure_flow_updates_entry(hass):
+  """Reconfigure stores the new max volume and reloads the entry."""
+  entry = MockConfigEntry(
+    domain=DOMAIN,
+    unique_id=f"{USER_INPUT[CONF_HOST]}:{USER_INPUT[CONF_PORT]}",
+    data=USER_INPUT,
+  )
+  entry.add_to_hass(hass)
+
+  result = await entry.start_reconfigure_flow(hass)
+  assert result["type"] == FlowResultType.FORM
+  assert result["step_id"] == "reconfigure"
+
+  with patch(
+    "custom_components.samsung_soundbar.config_flow.MultiRoomApi.get_speaker_name",
+    new_callable=AsyncMock,
+    return_value=["My Soundbar"],
+  ):
+    result = await hass.config_entries.flow.async_configure(
+      result["flow_id"], {**USER_INPUT, CONF_MAX_VOLUME: 30}
+    )
+
+  assert result["type"] == FlowResultType.ABORT
+  assert result["reason"] == "reconfigure_successful"
+  assert entry.data[CONF_MAX_VOLUME] == 30
+
+
+async def test_reconfigure_flow_cannot_connect(hass):
+  """Reconfigure shows an error when the soundbar does not answer."""
+  entry = MockConfigEntry(
+    domain=DOMAIN,
+    unique_id=f"{USER_INPUT[CONF_HOST]}:{USER_INPUT[CONF_PORT]}",
+    data=USER_INPUT,
+  )
+  entry.add_to_hass(hass)
+
+  result = await entry.start_reconfigure_flow(hass)
+  with patch(
+    "custom_components.samsung_soundbar.config_flow.MultiRoomApi.get_speaker_name",
+    new_callable=AsyncMock,
+    return_value=None,
+  ):
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], USER_INPUT)
+
+  assert result["type"] == FlowResultType.FORM
+  assert result["errors"] == {"base": "cannot_connect"}
+

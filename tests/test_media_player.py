@@ -72,8 +72,8 @@ async def test_set_volume_scales_by_max_volume(hass):
 
 
 async def test_update_scales_volume_from_device(hass):
-  """async_update divides raw device volume by the default max_volume (40)."""
-  entities = await _setup_entry(hass, BASE_ENTRY_DATA)
+  """async_update divides raw device volume by the configured max_volume (40)."""
+  entities = await _setup_entry(hass, {**BASE_ENTRY_DATA, CONF_MAX_VOLUME: 40})
   entity = entities[0]
   entity.api.get_state = AsyncMock(return_value="1")
   entity.api.get_source = AsyncMock(return_value=["hdmi1", False])

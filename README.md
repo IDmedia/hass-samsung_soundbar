@@ -23,8 +23,11 @@ A soundbar found on your network by SSDP is also offered for setup automatically
 | Host | | yes | The ip of your soundbar.
 | Name | Samsung Soundbar | no | Name of the media player.
 | Port | 56001 | no | The port which the soundbar uses. My Q90R uses 56001, but the port might differ, try 55001.
-| Max volume | 40 | no | Limit the max volume. 0 or 100 means no limit.
+| Max volume | 100 | no | Limit the max volume. 0 or 100 means no limit.
 | Enable power control | true | no | Enable or disable the power options
+
+## Reconfigure
+To change the host, name, port, max volume or power control of a soundbar, open **Settings > Devices & services > Samsung Soundbar**, open the three-dot menu of the entry and choose **Reconfigure**. It shows the same dialog as the setup. The soundbar reloads when you save.
 
 ## Device and entities
 Each soundbar is added as one device (manufacturer Samsung) with these entities:
