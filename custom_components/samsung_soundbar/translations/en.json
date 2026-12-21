@@ -1,0 +1,67 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Set up Samsung Soundbar",
+        "description": "Enter the IP address of the soundbar. Leave the port empty to find it automatically.",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "IP address or hostname of the soundbar.",
+          "port": "55001 or 56001 for older Wi-Fi soundbars, 1516 for 2024 and newer models with IP control enabled."
+        }
+      },
+      "confirm": {
+        "title": "Add Samsung Soundbar",
+        "description": "Found **{name}** ({model}) at `{host}`. Do you want to add it?"
+      },
+      "reconfigure": {
+        "title": "Reconfigure Samsung Soundbar",
+        "description": "Change the address of the soundbar. Leave the port empty to find it automatically.",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "IP address or hostname of the soundbar.",
+          "port": "55001 or 56001 for older Wi-Fi soundbars, 1516 for 2024 and newer models with IP control enabled."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach a supported Samsung soundbar at this address. Check the IP address, and for 2024 and newer models, that IP control is enabled in the SmartThings app.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This soundbar is already configured.",
+      "not_samsung_soundbar": "The discovered device is not a supported Samsung soundbar.",
+      "reconfigure_successful": "The soundbar was reconfigured.",
+      "wrong_device": "The address belongs to a different soundbar."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Soundbar options",
+        "data": {
+          "max_volume": "Max volume",
+          "power_options": "Power control",
+          "sources": "Sources"
+        },
+        "data_description": {
+          "max_volume": "The soundbar volume that 100% in Home Assistant maps to.",
+          "power_options": "Read the power state and allow turning the soundbar on and off. Turn off for models that do not support it.",
+          "sources": "Inputs offered in the source list. Which inputs exist depends on the model; you can also type your own."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_source": {
+      "message": "{source} is not in the source list of this soundbar."
+    }
+  }
+}

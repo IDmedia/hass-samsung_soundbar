@@ -1,0 +1,17 @@
+# Changelog
+
+## 2.0.0
+
+- Set up from the UI (Settings > Devices & services), with SSDP discovery. Existing YAML setups are imported automatically and keep their entity.
+- Support for 2024+ soundbars through the local "IP control" API (port 1516), including sound modes.
+- The port is detected automatically (55001, 56001 or 1516).
+- Options for max volume, power control and the source list. The IP address can be changed with Reconfigure.
+- The soundbar is now a device, with model, MAC address and firmware version.
+- More robust parsing of the soundbar's XML answers: CDATA, and unrelated push events that arrive instead of the answer. Soundbars whose `GetFunc` never answers in Wi-Fi mode now show `wifi` as the source.
+- Shows title, artist and artwork when streaming over Wi-Fi (TuneIn/DLNA), where the model supports it.
+- `play_media` for audio URLs and media sources (e.g. TTS).
+- Volume step (volume up/down) support.
+- An unreachable soundbar is now `unavailable` instead of `off`.
+- No longer needs the `xmltodict` package.
+
+UI setup, discovery and the response handling build on ideas from pull requests by @yostinso and @calielc.
