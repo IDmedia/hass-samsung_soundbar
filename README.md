@@ -12,7 +12,7 @@ The integration speaks two local APIs and picks the right one by itself:
 
 * For IP control, first turn on **IP control** for the soundbar in the SmartThings app. Some models or firmwares don't have the option.
 * Models from about 2020 to 2023 (e.g. HW-Q950T, HW-Q990B, HW-Q990C) have neither API. Use the built-in [SmartThings](https://www.home-assistant.io/integrations/smartthings/) integration for them.
-* The HW-Q90R has been tested by the maintainer. Other models were added from what is known about their APIs. Please open an issue to report whether your model works.
+* The maintainer uses an HW-Q90R. Other models were added from what is known about their APIs, and IP control (2024+ models) is experimental. Please open an issue to report whether your model works.
 
 ## Installation using HACS (Recommended)
 1. Navigate to HACS and add a custom repository  
