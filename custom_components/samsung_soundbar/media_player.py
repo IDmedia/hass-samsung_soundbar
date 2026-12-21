@@ -24,17 +24,11 @@ from homeassistant.core import DOMAIN as HOMEASSISTANT_DOMAIN, HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv, issue_registry as ir
-from homeassistant.helpers.device_registry import (
-    CONNECTION_NETWORK_MAC,
-    DeviceInfo,
-    format_mac,
-)
 from homeassistant.helpers.entity_platform import (
     AddConfigEntryEntitiesCallback,
     AddEntitiesCallback,
 )
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 import voluptuous as vol
 
 from . import get_setting
@@ -47,10 +41,10 @@ from .const import (
     DEFAULT_NAME,
     DEFAULT_POWER_OPTIONS,
     DOMAIN,
-    MANUFACTURER,
     WAM_PORTS,
 )
 from .coordinator import SoundbarConfigEntry, SoundbarCoordinator
+from .entity import SoundbarEntity, device_key
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -116,10 +110,9 @@ async def async_setup_entry(
     async_add_entities([SoundbarMediaPlayer(entry.runtime_data, entry)])
 
 
-class SoundbarMediaPlayer(CoordinatorEntity[SoundbarCoordinator], MediaPlayerEntity):
+class SoundbarMediaPlayer(SoundbarEntity, MediaPlayerEntity):
     """A Samsung soundbar."""
 
-    _attr_has_entity_name = True
     _attr_name = None
     _attr_device_class = MediaPlayerDeviceClass.SPEAKER
     _attr_media_content_type = MediaType.MUSIC
@@ -128,28 +121,15 @@ class SoundbarMediaPlayer(CoordinatorEntity[SoundbarCoordinator], MediaPlayerEnt
         self, coordinator: SoundbarCoordinator, entry: SoundbarConfigEntry
     ) -> None:
         """Initialize the entity."""
-        super().__init__(coordinator)
+        super().__init__(coordinator, entry)
         client = coordinator.client
-        info = coordinator.info
         self._client = client
         self._max_volume = int(get_setting(entry, CONF_MAX_VOLUME, DEFAULT_MAX_VOLUME))
         self._sources: list[str] = list(
             get_setting(entry, CONF_SOURCES, client.default_sources)
         )
-
-        device_id = entry.unique_id or entry.entry_id
         # A unique_id from the old YAML setup keeps the entity of that setup.
-        self._attr_unique_id = entry.data.get(CONF_UNIQUE_ID) or device_id
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, device_id)},
-            connections={(CONNECTION_NETWORK_MAC, format_mac(info.mac))}
-            if info.mac
-            else set(),
-            manufacturer=MANUFACTURER,
-            model=info.model,
-            name=entry.title,
-            sw_version=info.sw_version,
-        )
+        self._attr_unique_id = entry.data.get(CONF_UNIQUE_ID) or device_key(entry)
 
         features = BASE_FEATURES
         if coordinator.power_options:

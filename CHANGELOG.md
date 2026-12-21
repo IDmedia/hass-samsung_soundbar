@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.0
+
+- Optional Volume, Source, Muted and (on IP control soundbars) Sound mode sensors on the soundbar's device, for cards, history and statistics. They are disabled by default; enable them on the device page. Thanks to @calielc for the suggestion.
+
 ## 2.0.0
 
 - Set up from the UI (Settings > Devices & services), with SSDP discovery. Existing YAML setups are imported automatically and keep their entity.

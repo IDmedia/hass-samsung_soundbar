@@ -17,7 +17,7 @@ from .const import (
 )
 from .coordinator import SoundbarConfigEntry, SoundbarCoordinator
 
-PLATFORMS = [Platform.MEDIA_PLAYER]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.MEDIA_PLAYER, Platform.SENSOR]
 
 
 def get_setting(entry: SoundbarConfigEntry, key: str, default):

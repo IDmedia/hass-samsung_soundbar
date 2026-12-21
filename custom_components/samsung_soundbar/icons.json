@@ -1,0 +1,23 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "muted": {
+        "default": "mdi:volume-high",
+        "state": {
+          "on": "mdi:volume-off"
+        }
+      }
+    },
+    "sensor": {
+      "sound_mode": {
+        "default": "mdi:surround-sound"
+      },
+      "source": {
+        "default": "mdi:import"
+      },
+      "volume": {
+        "default": "mdi:volume-high"
+      }
+    }
+  }
+}

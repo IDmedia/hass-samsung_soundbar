@@ -34,6 +34,18 @@ Click **Configure** on the integration to change:
 
 To change the IP address later, choose **Reconfigure** in the menu of the entry.
 
+## Entities
+Each soundbar is one device with a media player. Volume, source, mute and sound mode are attributes of the media player, so you can use them in automations without extra entities. For example, add a **State** trigger in the automation editor, pick the soundbar and set **Attribute** to *Source* and **To** to `hdmi1`.
+
+For cards, history graphs and statistics that need an entity of their own, the device also has these sensors. They are **disabled by default**. Enable them on the device page under **Settings > Devices & services**:
+
+| Entity | Value
+| --- | ---
+| Volume | The soundbar's own volume level (not scaled by max volume)
+| Source | The current input, e.g. `hdmi1`
+| Muted | On while the soundbar is muted
+| Sound mode | The current sound mode (IP control soundbars only)
+
 ## Migrating from YAML
 You don't need to do anything right away. On the next restart, your `media_player: - platform: samsung_soundbar` setup is imported into the UI with the same name, max volume and power option. If you set a `unique_id`, the existing entity (and its history) is kept. Without one, the new entity gets the same entity id as before (`media_player.<name>`).
 

@@ -15,6 +15,7 @@ from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import ATTR_ENTITY_ID, SERVICE_VOLUME_SET, STATE_ON
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import entity_registry as er
 
 from custom_components.samsung_soundbar.api import (
     IpControlError,
@@ -90,6 +91,9 @@ async def test_ip_control(hass: HomeAssistant) -> None:
         assert state.attributes[ATTR_INPUT_SOURCE] == "E_ARC"
         assert state.attributes[ATTR_SOUND_MODE] == "STANDARD"
         assert state.attributes[ATTR_MEDIA_VOLUME_LEVEL] == 0.2
+        # Models with sound modes also get an opt-in sound mode sensor.
+        sensor = er.async_get(hass).async_get("sensor.samsung_soundbar_sound_mode")
+        assert sensor.disabled_by is er.RegistryEntryDisabler.INTEGRATION
 
         await hass.services.async_call(
             MP_DOMAIN,

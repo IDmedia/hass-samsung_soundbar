@@ -59,6 +59,24 @@
       }
     }
   },
+  "entity": {
+    "binary_sensor": {
+      "muted": {
+        "name": "Muted"
+      }
+    },
+    "sensor": {
+      "sound_mode": {
+        "name": "Sound mode"
+      },
+      "source": {
+        "name": "Source"
+      },
+      "volume": {
+        "name": "Volume"
+      }
+    }
+  },
   "exceptions": {
     "invalid_source": {
       "message": "{source} is not in the source list of this soundbar."
