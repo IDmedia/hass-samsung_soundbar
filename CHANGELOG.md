@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Commands to WAM soundbars (power, volume, mute, source) now wait up to 5 seconds for an answer instead of 2, and are sent once more if it doesn't come. Soundbars that answer slowly no longer make automations fail (#24). Thanks to @TheFes for the report.
+
 ## 2.1.0
 
 - Optional Volume, Source, Muted and (on IP control soundbars) Sound mode sensors on the soundbar's device, for cards, history and statistics. They are disabled by default; enable them on the device page. Thanks to @calielc for the suggestion.

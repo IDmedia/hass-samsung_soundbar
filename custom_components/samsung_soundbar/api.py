@@ -130,6 +130,10 @@ WAM_TIMEOUT = 2.0
 # a short timeout of its own.
 WAM_FUNC_TIMEOUT = 1.0
 WAM_RETRIES = 3
+# Commands can take longer than reading the state: some models need close to two
+# seconds for them, also when nothing is wrong.
+WAM_SET_TIMEOUT = 5.0
+WAM_SET_ATTEMPTS = 2
 
 
 class WamClient(SoundbarClient):
@@ -146,21 +150,35 @@ class WamClient(SoundbarClient):
         # The soundbar handles one request at a time.
         self._lock = asyncio.Lock()
 
-    async def _request(self, endpoint: str, command: str, timeout: float) -> str:
+    async def _request(
+        self, endpoint: str, command: str, timeout: float, attempts: int = 1
+    ) -> str:
+        """Send a request, trying again if the soundbar does not answer properly.
+
+        The lock is held for all attempts. Otherwise a newer command could be sent
+        in between and then be undone by the second attempt of the older one.
+        """
+        async with self._lock:
+            for attempt in range(1, attempts):
+                try:
+                    return await self._send(endpoint, command, timeout)
+                except SoundbarConnectionError as err:
+                    _LOGGER.debug("%s (attempt %d of %d)", err, attempt, attempts)
+            return await self._send(endpoint, command, timeout)
+
+    async def _send(self, endpoint: str, command: str, timeout: float) -> str:
+        """Send a request once. The caller must hold the lock."""
         query = urlencode({"cmd": command}, quote_via=quote)
         url = URL(f"{self._base}/{endpoint}?{query}", encoded=True)
         _LOGGER.debug("WAM request %s %s", endpoint, command)
         try:
             # The soundbar can push events on a kept-alive connection, which
             # then show up as the answer to the next request. Close it.
-            async with (
-                self._lock,
-                self._session.get(
-                    url,
-                    headers={"Connection": "close"},
-                    timeout=aiohttp.ClientTimeout(total=timeout),
-                ) as resp,
-            ):
+            async with self._session.get(
+                url,
+                headers={"Connection": "close"},
+                timeout=aiohttp.ClientTimeout(total=timeout),
+            ) as resp:
                 resp.raise_for_status()
                 text = await resp.text(errors="replace")
         except (aiohttp.ClientError, TimeoutError) as err:
@@ -206,7 +224,16 @@ class WamClient(SoundbarClient):
         raise SoundbarResponseError(f"No {expected_method} answer to {name}")
 
     async def _set(self, endpoint: str, name: str, params: str = "") -> None:
-        await self._request(endpoint, f"<name>{name}</name>{params}", WAM_TIMEOUT)
+        """Run a Set command.
+
+        Sending it twice is safe, as all of them set an absolute value.
+        """
+        await self._request(
+            endpoint,
+            f"<name>{name}</name>{params}",
+            WAM_SET_TIMEOUT,
+            WAM_SET_ATTEMPTS,
+        )
 
     @staticmethod
     def _text(element: ET.Element, tag: str) -> str | None:
@@ -321,8 +348,11 @@ class WamClient(SoundbarClient):
             '<p type="dec" name="seektime" val="0"/>'
             '<p type="dec" name="resume" val="1"/>'
         )
+        # Not sent again on a timeout: that could start the audio a second time.
         await self._request(
-            "UIC", f"<pwron>on</pwron><name>SetUrlPlayback</name>{params}", WAM_TIMEOUT
+            "UIC",
+            f"<pwron>on</pwron><name>SetUrlPlayback</name>{params}",
+            WAM_SET_TIMEOUT,
         )
 
 

@@ -92,7 +92,7 @@ def soundbar() -> Generator[FakeWamSoundbar]:
     """Patch the WAM client to talk to a fake soundbar."""
     fake = FakeWamSoundbar()
 
-    async def _request(self, endpoint, command, timeout):
+    async def _request(self, endpoint, command, timeout, attempts=1):
         return await fake.request(self, endpoint, command, timeout)
 
     with (

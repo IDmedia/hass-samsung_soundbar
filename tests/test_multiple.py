@@ -49,7 +49,7 @@ async def test_two_soundbars(hass: HomeAssistant) -> None:
     }
     bars["10.0.0.6"].function = "optical"
 
-    async def _request(self, endpoint, command, timeout):
+    async def _request(self, endpoint, command, timeout, attempts=1):
         return await bars[self.host].request(self, endpoint, command, timeout)
 
     with (
