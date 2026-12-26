@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.1.1
 
 - Commands to WAM soundbars (power, volume, mute, source) now wait up to 5 seconds for an answer instead of 2, and are sent once more if it doesn't come. Soundbars that answer slowly no longer make automations fail (#24). Thanks to @TheFes for the report.
 
