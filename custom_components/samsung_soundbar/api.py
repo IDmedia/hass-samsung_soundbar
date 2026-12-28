@@ -386,6 +386,8 @@ class IpControlClient(SoundbarClient):
                 self._session.post(
                     self._url,
                     json=payload,
+                    # Some models (HW-S60D) answer 400 to the default "*/*".
+                    headers={"Accept": "application/json"},
                     ssl=False,
                     timeout=aiohttp.ClientTimeout(total=IP_CONTROL_TIMEOUT),
                 ) as resp,
